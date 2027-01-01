@@ -3,6 +3,12 @@
   GPLv3 — https://www.gnu.org/licenses/gpl-3.0.en.html
 ]] --
 
+-- Keep loadfile private to this script and its modules.
+local loadfile, compileNext = loadfile, function() end
+if system.compile and os.stat then
+  loadfile, compileNext = assert(loadfile("bytecode.lua"))("SCRIPTS:/dashx/")
+end
+
 local dashx = {
     session = {},
     widgets = {},
@@ -232,6 +238,7 @@ local function registerWidget()
             return callWidget("menu", ...)
         end,
         wakeup = function(...)
+            compileNext()
             return callWidget("wakeup", ...)
         end,
         read = function(...)
@@ -257,6 +264,7 @@ local function registerLogsTool()
             return callLogsTool("create", ...)
         end,
         wakeup = function(...)
+            compileNext()
             return callLogsTool("wakeup", ...)
         end,
         paint = function(...)
